@@ -309,7 +309,9 @@
         <conv:FileTreeRowTemplateSelector x:Key="CommitFilesTreeSelector">
             <conv:FileTreeRowTemplateSelector.FolderTemplate>
                 <DataTemplate DataType="{x:Type models:FileTreeRow}">
-                    <Grid Height="24" Background="Transparent"
+                    <!-- 26 = file-row height: the tree list is virtualized, and VirtualizingStackPanel
+                         mis-positions rows of differing heights. -->
+                    <Grid Height="26" Background="Transparent"
                           Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ListView}}">
                         <Grid.InputBindings>
                             <MouseBinding MouseAction="LeftClick"
@@ -391,7 +393,8 @@
         <conv:AggregatedFileTreeRowTemplateSelector x:Key="AggregatedFilesTreeSelector">
             <conv:AggregatedFileTreeRowTemplateSelector.FolderTemplate>
                 <DataTemplate DataType="{x:Type models:AggregatedFileTreeRow}">
-                    <Grid Height="24" Background="Transparent"
+                    <!-- 26 = file-row height (see CommitFilesTreeSelector's folder template). -->
+                    <Grid Height="26" Background="Transparent"
                           Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ListView}}">
                         <Grid.InputBindings>
                             <MouseBinding MouseAction="LeftClick"
@@ -693,13 +696,10 @@
                       SelectedItem="{Binding SelectedCommitFilesTreeRow}"
                       ItemTemplateSelector="{StaticResource CommitFilesTreeSelector}"
                       SelectionMode="Single"
-                      Visibility="{Binding FileViewMode, Converter={StaticResource EnumEqualsVis}, ConverterParameter=Tree}">
-                <ListView.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel/>
-                    </ItemsPanelTemplate>
-                </ListView.ItemsPanel>
-            </ListView>
+                      VirtualizingStackPanel.IsVirtualizing="True"
+                      VirtualizingStackPanel.VirtualizationMode="Recycling"
+                      VirtualizingPanel.ScrollUnit="Pixel"
+                      Visibility="{Binding FileViewMode, Converter={StaticResource EnumEqualsVis}, ConverterParameter=Tree}"/>
             </Grid>
 
             <Border Grid.Row="4" Padding="12,8"
@@ -711,8 +711,10 @@
                 </ScrollViewer>
             </Border>
 
-            <!-- MULTI-SELECTION AGGREGATED VIEW -->
-            <Grid Grid.Row="0" Grid.RowSpan="4"
+            <!-- MULTI-SELECTION AGGREGATED VIEW — must span the * row (4): a Grid child spanning only
+                 Auto/fixed rows is measured with infinite height, so the file list grew to its full
+                 content height (no scrollbar, every row realized). -->
+            <Grid Grid.Row="0" Grid.RowSpan="5"
                   Background="{DynamicResource SurfaceBrush}"
                   Visibility="{Binding IsMultiSelection, Converter={StaticResource BoolToVis}}">
                 <Grid.RowDefinitions>
@@ -803,6 +805,9 @@
                           SelectedItem="{Binding SelectedAggregatedFile}"
                           SelectionMode="Single"
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          VirtualizingStackPanel.IsVirtualizing="True"
+                          VirtualizingStackPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Pixel"
                           Visibility="{Binding FileViewMode, Converter={StaticResource EnumEqualsVis}, ConverterParameter=Flat}">
                     <ListView.ItemTemplate>
                         <DataTemplate DataType="{x:Type models:AggregatedFileChange}">
@@ -839,13 +844,10 @@
                           SelectedItem="{Binding SelectedAggregatedFilesTreeRow}"
                           SelectionMode="Single"
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                          Visibility="{Binding FileViewMode, Converter={StaticResource EnumEqualsVis}, ConverterParameter=Tree}">
-                    <ListView.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel/>
-                        </ItemsPanelTemplate>
-                    </ListView.ItemsPanel>
-                </ListView>
+                          VirtualizingStackPanel.IsVirtualizing="True"
+                          VirtualizingStackPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Pixel"
+                          Visibility="{Binding FileViewMode, Converter={StaticResource EnumEqualsVis}, ConverterParameter=Tree}"/>
                 </Grid>
             </Grid>
         </Grid>
