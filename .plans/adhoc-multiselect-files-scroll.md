@@ -3,9 +3,9 @@ issue: adhoc-multiselect-files-scroll
 title: Restore scrolling and virtualization in the Files-changed lists
 type: bug
 component: Views/CommitDetailView.xaml
-phase: BUILD
-step: 4
-next: BUILD complete — SHIP when ready
+phase: SHIP
+step: done
+next: done
 run_mode: manual
 updated: 2026-11-29 12:29
 ---
