@@ -209,7 +209,10 @@ namespace PickleGit.ViewModels
 
         // ── Multi-select ──────────────────────────────────────────────────────
         private bool _syncingFromSelectedNode;
-        private readonly ObservableCollection<GraphNode> _selectedNodes = new ObservableCollection<GraphNode>();
+        // Bulk so ListViewMultiSelectBehavior coalesces a Shift-range / Ctrl+A into one Reset — a plain
+        // ObservableCollection raised one CollectionChanged per added commit, re-running the aggregated
+        // "Files changed" computation over the whole growing selection each time (O(n²) tree diffs).
+        private readonly BulkObservableCollection<GraphNode> _selectedNodes = new BulkObservableCollection<GraphNode>();
         public ObservableCollection<GraphNode> SelectedNodes => _selectedNodes;
 
         /// <summary>Replaces <see cref="_selectedNodes"/>'s contents with just <paramref name="node"/>

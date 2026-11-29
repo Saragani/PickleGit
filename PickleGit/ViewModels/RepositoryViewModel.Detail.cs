@@ -148,6 +148,10 @@ namespace PickleGit.ViewModels
                     var m = new Dictionary<string, (int count, FileChangeKind kind)>();
                     foreach (var sha in shas)
                     {
+                        // A newer selection superseded this job — stop diffing instead of finishing
+                        // every SHA only for the result to be discarded. Unsynchronized read of a
+                        // UI-thread int: a stale value just delays the bail-out by one SHA.
+                        if (version != _aggregationVersion) return null;
                         foreach (var f in _git.GetCommitChangedFiles(sha))
                         {
                             if (m.TryGetValue(f.Path, out var existing))
@@ -165,7 +169,7 @@ namespace PickleGit.ViewModels
                 return;
             }
 
-            if (version != _aggregationVersion) return; // selection changed while computing
+            if (version != _aggregationVersion || map == null) return; // selection changed while computing
 
             var ordered = map.Select(kv => new AggregatedFileChange
             {
